@@ -2,7 +2,7 @@ package main
 
 import (
 	"encoding/json"
-	"fmt"
+	"errors"
 	"time"
 
 	"github.com/akerl/go-lambda/s3"
@@ -75,7 +75,9 @@ func checkState() (state, error) {
 		s.Small = s.Small * 2
 		s.Big = s.Big * 2
 		if s.Big > maxBlind {
+			//revive:disable-next-line:add-constant
 			s.Small = 25
+			//revive:disable-next-line:add-constant
 			s.Big = 50
 		}
 		s.Timer = time.Now().Add(time.Minute * time.Duration(s.Interval))
@@ -88,10 +90,11 @@ func checkState() (state, error) {
 	return s, nil
 }
 
+//revive:disable-next-line:cognitive-complexity
 func updateState(su stateUpdate) error { //revive:disable-line:cyclomatic
 	s, err := readState()
 	if err != nil {
-		return fmt.Errorf("failed to read state")
+		return errors.New("failed to read state")
 	}
 
 	if su.Pause && s.PauseTime.IsZero() {

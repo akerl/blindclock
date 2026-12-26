@@ -24,7 +24,9 @@ func buildSlackMessage(text string) (*slack.Msg, error) {
 	return &slack.Msg{Text: text}, nil
 }
 
-func slackUpdate(req events.Request) (*slack.Msg, error) { //revive:disable-line:cyclomatic
+//revive:disable-next-line:cognitive-complexity
+//revive:disable-next-line:cyclomatic
+func slackUpdate(req events.Request) (*slack.Msg, error) {
 	bodyParams, err := req.BodyAsParams()
 	if err != nil {
 		return buildSlackMessage("failed to parse body params")
@@ -56,7 +58,9 @@ func slackUpdate(req events.Request) (*slack.Msg, error) { //revive:disable-line
 		} else {
 			su.Big, _ = strconv.Atoi(match[2])
 		}
+		//revive:disable-next-line:add-constant
 		if match[3] != "" {
+			//revive:disable-next-line:add-constant
 			su.Interval, _ = strconv.Atoi(match[3])
 		} else {
 			su.Interval = -1

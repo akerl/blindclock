@@ -4,6 +4,7 @@ import (
 	"embed"
 	"encoding/base64"
 	"encoding/json"
+	"net/http"
 
 	"github.com/akerl/go-lambda/apigw/events"
 )
@@ -37,7 +38,8 @@ var fd = map[string]fileData{
 func defaultHandler(req events.Request) (events.Response, error) {
 	data, ok := fd[req.Path]
 	if !ok {
-		return events.Redirect("https://"+req.Headers["Host"], 303)
+		target := "https://" + req.Headers["Host"]
+		return events.Redirect(target, http.StatusSeeOther)
 	}
 
 	content, err := static.ReadFile(data.Path)
@@ -53,7 +55,7 @@ func defaultHandler(req events.Request) (events.Response, error) {
 	}
 
 	return events.Response{
-		StatusCode:      200,
+		StatusCode:      http.StatusOK,
 		Body:            body,
 		Headers:         map[string]string{"Content-Type": data.Type},
 		IsBase64Encoded: data.Binary,
@@ -67,7 +69,7 @@ func stateHandler(req events.Request) (events.Response, error) {
 	case "POST":
 		return statePost(req)
 	default:
-		return events.Respond(405, "unsupported method")
+		return events.Respond(http.StatusMethodNotAllowed, "unsupported method")
 	}
 }
 
@@ -81,7 +83,7 @@ func stateGet(_ events.Request) (events.Response, error) {
 		return events.Fail(err.Error())
 	}
 	return events.Response{
-		StatusCode: 200,
+		StatusCode: http.StatusOK,
 		Body:       string(body),
 		Headers:    map[string]string{"Content-Type": "application/json"},
 	}, nil

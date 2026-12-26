@@ -1,3 +1,4 @@
+// main runs a web server for a blindclock
 package main
 
 import (
